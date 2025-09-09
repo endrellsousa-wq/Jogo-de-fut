@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo do Goleiro - Controles WASD</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(to bottom, #1a7a32, #0e5a23);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            text-align: center;
+        }
+        
+        header {
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 42px;
+            color: #ffcc00;
+            text-shadow: 0 0 10px rgba(255, 204, 0, 0.7);
+            margin-bottom: 10px;
+        }
+        
+        #game-container {
+            position: relative;
+            width: 800px;
+            height: 500px;
+            margin: 0 auto;
+            border: 4px solid #5a3921;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
+        }
+        
+        #game-canvas {
+            background: #2b4b2f;
+            display: block;
+        }
+        
+        #hud {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 10;
+        }
+        
+        .hud-item {
+            display: flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 5px 10px;
+            border-radius: 4px;
+            border-left: 3px solid #ffcc00;
+        }
+        
+        .hud-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            border-radius: 50%;
+        }
+        
+        #score .hud-icon {
+            background-color: #ffcc00;
+        }
+        
+        #lives .hud-icon {
+            background-color: #ff3333;
+        }
+        
+        #level .hud-icon {
+            background-color: #3366cc;
+        }
+        
+        #game-menu {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+        }
+        
+        #game-menu h2 {
+            font-size: 36px;
+            color: #ffcc00;
+            margin-bottom: 30px;
+            text-shadow: 0 0 5px rgba(255, 204, 0, 0.7);
+        }
+        
+        #start-btn {
+            padding: 12px 30px;
+            background: #ffcc00;
+            border: none;
+            border-radius: 5px;
+            color: #5a3921;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        #start-btn:hover {
+            background: #ffdd55;
+            transform: scale(1.05);
+        }
+        
+        #game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            display: none;
+        }
+        
+        #game-over h2 {
+            font-size: 48px;
+            color: #ff3333;
+            margin-bottom: 20px;
+        }
+        
+        #final-score {
+            font-size: 28px;
+            color: #ffcc00;
+            margin-bottom: 30px;
+        }
+        
+        #restart-btn {
+            padding: 12px 25px;
+            background: #ffcc00;
+            border: none;
+            border-radius: 5px;
+            color: #5a3921;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        #restart-btn:hover {
+            background: #ffdd55;
+        }
+        
+        #level-up {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            display: none;
+        }
+        
+        #level-up h2 {
+            font-size: 48px;
+            color: #33cc33;
+            margin-bottom: 20px;
+        }
+        
+        #level-info {
+            font-size: 28px;
+            color: #ffcc00;
+            margin-bottom: 30px;
+        }
+        
+        #continue-btn {
+            padding: 12px 25px;
+            background: #ffcc00;
+            border: none;
+            border-radius: 5px;
+            color: #5a3921;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        #continue-btn:hover {
+            background: #ffdd55;
+        }
+        
+        #instructions {
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 15px;
+            border-radius: 8px;
+            max-width: 800px;
+            text-align: center;
+            border-left: 3px solid #ffcc00;
+        }
+        
+        footer {
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+        }
+        
+        .goal-post {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 120px;
+            border: 4px solid #ffffff;
+            border-bottom: none;
+            z-index: 5;
+        }
+        
+        .goal-net {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 296px;
+            height: 116px;
+            background: linear-gradient(transparent 95%, rgba(255, 255, 255, 0.3) 95%),
+                        linear-gradient(90deg, transparent 95%, rgba(255, 255, 255, 0.3) 95%);
+            background-size: 20px 20px;
+            z-index: 4;
+        }
+        
+        .controls-info {
+            margin-top: 15px;
+            background: rgba(90, 57, 33, 0.8);
+            padding: 10px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>JOGO DO GOLEIRO</h1>
+            <p>Defenda o gol das bolas dos oponentes!</p>
+        </header>
+        
+        <div id="game-container">
+            <canvas id="game-canvas" width="800" height="500"></canvas>
+            
+            <div class="goal-post"></div>
+            <div class="goal-net"></div>
+            
+            <div id="hud">
+                <div id="score" class="hud-item">
+                    <div class="hud-icon"></div>
+                    <span id="score-value">0</span>
+                </div>
+                <div id="lives" class="hud-item">
+                    <div class="hud-icon"></div>
+                    <span id="lives-value">3</span>
+                </div>
+                <div id="level" class="hud-item">
+                    <div class="hud-icon"></div>
+                    <span id="level-value">1</span>
+                </div>
+            </div>
+            
+            <div id="game-menu">
+                <h2>JOGO DO GOLEIRO</h2>
+                <p>Use as teclas WASD para mover o goleiro e ESPAÇO para chutar!</p>
+                <p>Você tem 3 vidas. Não deixe as bolas entrarem!</p>
+                <button id="start-btn">Iniciar Jogo</button>
+                <div class="controls-info">
+                    <p>W - Cima | A - Esquerda | S - Baixo | D - Direita | ESPAÇO - Chutar</p>
+                </div>
+            </div>
+            
+            <div id="game-over">
+                <h2>FIM DE JOGO</h2>
+                <p>Pontuação: <span id="final-score">0</span></p>
+                <p>Nível alcançado: <span id="final-level">1</span></p>
+                <button id="restart-btn">Jogar Novamente</button>
+            </div>
+            
+            <div id="level-up">
+                <h2>NÍVEL COMPLETO!</h2>
+                <p>Parabéns! Prepare-se para o próximo nível.</p>
+                <p id="level-info">Próximo nível: <span id="next-level">2</span></p>
+                <button id="continue-btn">Continuar</button>
+            </div>
+        </div>
+        
+        <div id="instructions">
+            <p>Use WASD para mover o goleiro e ESPAÇO para chutar as bolas. Apenas as bolas próximas serão rebatidas!</p>
+        </div>
+        
+        <footer>
+            <p>Desenvolvido para GitHub Pages - Jogo do Goleiro</p>
+        </footer>
+    </div>
+
+    <script>
+        // Configuração do jogo
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const gameContainer = document.getElementById('game-container');
+        
+        // Elementos da UI
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const continueBtn = document.getElementById('continue-btn');
+        const gameMenu = document.getElementById('game-menu');
+        const gameOverScreen = document.getElementById('game-over');
+        const levelUpScreen = document.getElementById('level-up');
+        
+        // Variáveis do jogo
+        let gameRunning = false;
+        let currentLevel = 1;
+        let score = 0;
+        let lives = 3;
+        let balls = [];
+        let lastBallTime = 0;
+        let ballInterval = 1500; // ms entre as bolas
+        let keys = {};
+        let kickCooldown = 0;
+        
+        // Configurações de nível
+        const levelSettings = {
+            1: { ballSpeed: 3, ballInterval: 1500, ballsToLevel: 10 },
+            2: { ballSpeed: 4, ballInterval: 1200, ballsToLevel: 15 },
+            3: { ballSpeed: 5, ballInterval: 900, ballsToLevel: 20 }
+        };
+        
+        let ballsDefended = 0;
+        
+        // Goleiro (visão superior)
+        const goalkeeper = {
+            x: canvas.width / 2,
+            y: canvas.height - 80,
+            radius: 20,
+            speed: 5,
+            color: '#1e90ff',
+            kickRadius: 50,  // Raio de ação do chute
+            isKicking: false,
+            kickAnimation: 0
+        };
+        
+        // Gol (maior)
+        const goal = {
+            x: canvas.width / 2 - 150,
+            y: canvas.height - 120,
+            width: 300,
+            height: 120
+        };
+        
+        // Área de movimentação do goleiro
+        const goalkeeperArea = {
+            x: goal.x - 50,
+            y: goal.y - 100,
+            width: goal.width + 100,
+            height: goal.height + 150
+        };
+        
+        // Campo de futebol (visão superior)
+        function drawField() {
+            // Gramado
+            ctx.fillStyle = '#2b4b2f';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Linhas do campo (visão superior)
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3;
+            
+            // Linha lateral
+            ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+            
+            // Linha central
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2, 10);
+            ctx.lineTo(canvas.width / 2, canvas.height - 10);
+            ctx.stroke();
+            
+            // Círculo central
+            ctx.beginPath();
+            ctx.arc(canvas.width / 2, canvas.height / 2, 60, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            // Área do gol (visão superior)
+            ctx.beginPath();
+            ctx.rect(goal.x - 20, goal.y - 20, goal.width + 40, goal.height + 20);
+            ctx.stroke();
+            
+            // Área de atuação do goleiro (semi-transparente)
+            ctx.fillStyle = 'rgba(30, 144, 255, 0.1)';
+            ctx.fillRect(goalkeeperArea.x, goalkeeperArea.y, goalkeeperArea.width, goalkeeperArea.height);
+            ctx.strokeStyle = 'rgba(30, 144, 255, 0.5)';
+            ctx.strokeRect(goalkeeperArea.x, goalkeeperArea.y, goalkeeperArea.width, goalkeeperArea.height);
+            
+            // Marca do pênalti (ponto)
+            ctx.beginPath();
+            ctx.arc(canvas.width / 2, canvas.height - 60, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+        }
+        
+        // Desenhar o goleiro (visão superior)
+        function drawGoalkeeper() {
+            // Desenhar área de chute se estiver chutando
+            if (goalkeeper.isKicking) {
+                ctx.fillStyle = 'rgba(255, 204, 0, 0.2)';
+                ctx.beginPath();
+                ctx.arc(goalkeeper.x, goalkeeper.y, goalkeeper.kickRadius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.strokeStyle = '#ffcc00';
+                ctx.beginPath();
+                ctx.arc(goalkeeper.x, goalkeeper.y, goalkeeper.kickRadius, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            
+            // Corpo do goleiro (círculo)
+            ctx.fillStyle = goalkeeper.color;
+            ctx.beginPath();
+            ctx.arc(goalkeeper.x, goalkeeper.y, goalkeeper.radius, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Detalhes do goleiro
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(goalkeeper.x, goalkeeper.y, goalkeeper.radius * 0.6, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Braços do goleiro (em forma de T)
+            ctx.fillStyle = goalkeeper.color;
+            ctx.fillRect(goalkeeper.x - goalkeeper.radius * 1.5, goalkeeper.y - goalkeeper.radius / 2, goalkeeper.radius * 3, goalkeeper.radius);
+            
+            // Direção (baseado na última tecla pressionada)
+            let angle = Math.PI / 2; // Para baixo por padrão
+            
+            if (keys['KeyW'] || keys['ArrowUp']) angle = -Math.PI / 2; // Para cima
+            if (keys['KeyA'] || keys['ArrowLeft']) angle = Math.PI; // Para esquerda
+            if (keys['KeyD'] || keys['ArrowRight']) angle = 0; // Para direita
+            if ((keys['KeyW'] || keys['ArrowUp']) && (keys['KeyA'] || keys['ArrowLeft'])) angle = -Math.PI * 3/4; // Diagonal superior esquerda
+            if ((keys['KeyW'] || keys['ArrowUp']) && (keys['KeyD'] || keys['ArrowRight'])) angle = -Math.PI/4; // Diagonal superior direita
+            if ((keys['KeyS'] || keys['ArrowDown']) && (keys['KeyA'] || keys['ArrowLeft'])) angle = Math.PI * 3/4; // Diagonal inferior esquerda
+            if ((keys['KeyS'] || keys['ArrowDown']) && (keys['KeyD'] || keys['ArrowRight'])) angle = Math.PI/4; // Diagonal inferior direita
+            
+            // Braço direcional
+            ctx.fillStyle = goalkeeper.color;
+            ctx.save();
+            ctx.translate(goalkeeper.x, goalkeeper.y);
+            ctx.rotate(angle);
+            ctx.fillRect(0, -goalkeeper.radius / 3, goalkeeper.radius * 1.5, goalkeeper.radius * 0.6);
+            ctx.restore();
+            
+            // Efeito de chute
+            if (goalkeeper.isKicking) {
+                ctx.strokeStyle = '#ffcc00';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(goalkeeper.x, goalkeeper.y, goalkeeper.radius + 5 + goalkeeper.kickAnimation, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+        
+        // Desenhar bola
+        function drawBall(ball) {
+            ctx.fillStyle = ball.color || '#ffffff';
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Padrão da bola (hexágonos)
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 1;
+            
+            // Desenhar padrão de futebol
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, ball.radius * 0.7, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(ball.x - ball.radius, ball.y);
+            ctx.lineTo(ball.x + ball.radius, ball.y);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(ball.x, ball.y - ball.radius);
+            ctx.lineTo(ball.x, ball.y + ball.radius);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(ball.x - ball.radius * 0.7, ball.y - ball.radius * 0.7);
+            ctx.lineTo(ball.x + ball.radius * 0.7, ball.y + ball.radius * 0.7);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(ball.x - ball.radius * 0.7, ball.y + ball.radius * 0.7);
+            ctx.lineTo(ball.x + ball.radius * 0.7, ball.y - ball.radius * 0.7);
+            ctx.stroke();
+        }
+        
+        // Inicialização do jogo
+        function init() {
+            // Iniciar o loop do jogo
+            gameLoop();
+            
+            // Configurar event listeners
+            setupEventListeners();
+        }
+        
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Teclado - pressionar tecla
+            window.addEventListener('keydown', (e) => {
+                keys[e.code] = true;
+                
+                // Espaço para chutar
+                if (e.code === 'Space' && gameRunning && kickCooldown <= 0) {
+                    goalkeeper.isKicking = true;
+                    goalkeeper.kickAnimation = 10;
+                    kickCooldown = 20; // 20 frames de cooldown
+                    
+                    // Verificar se há bolas próximas para chutar
+                    for (let i = 0; i < balls.length; i++) {
+                        const ball = balls[i];
+                        const dx = ball.x - goalkeeper.x;
+                        const dy = ball.y - goalkeeper.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < goalkeeper.kickRadius) {
+                            // Calcular ângulo de chute (para longe do gol)
+                            const angle = Math.atan2(dy, dx);
+                            
+                            // Aumentar velocidade após chute
+                            ball.speedX = Math.cos(angle) * ball.speed * 2;
+                            ball.speedY = Math.sin(angle) * ball.speed * 2;
+                            
+                            // Pontuação por chute
+                            score += 10;
+                            ballsDefended++;
+                            
+                            // Atualizar pontuação
+                            document.getElementById('score-value').textContent = score;
+                            
+                            // Verificar se passou de nível
+                            if (ballsDefended >= levelSettings[currentLevel].ballsToLevel) {
+                                if (currentLevel < 3) {
+                                    levelUp();
+                                } else {
+                                    victory();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Teclado - soltar tecla
+            window.addEventListener('keyup', (e) => {
+                keys[e.code] = false;
+                
+                if (e.code === 'Space') {
+                    goalkeeper.isKicking = false;
+                }
+            });
+            
+            // Botão de iniciar
+            startBtn.addEventListener('click', () => {
+                gameMenu.style.display = 'none';
+                gameRunning = true;
+                resetGame();
+            });
+            
+            // Botão de reiniciar
+            restartBtn.addEventListener('click', () => {
+                gameOverScreen.style.display = 'none';
+                resetGame();
+                gameRunning = true;
+            });
+            
+            // Botão de continuar
+            continueBtn.addEventListener('click', () => {
+                levelUpScreen.style.display = 'none';
+                nextLevel();
+                gameRunning = true;
+            });
+        }
+        
+        // Loop principal do jogo
+        function gameLoop() {
+            if (gameRunning) {
+                update();
+                render();
+            }
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Atualizar a lógica do jogo
+        function update() {
+            // Movimentar o goleiro com WASD
+            if (keys['KeyW'] || keys['ArrowUp']) {
+                goalkeeper.y -= goalkeeper.speed;
+            }
+            if (keys['KeyS'] || keys['ArrowDown']) {
+                goalkeeper.y += goalkeeper.speed;
+            }
+            if (keys['KeyA'] || keys['ArrowLeft']) {
+                goalkeeper.x -= goalkeeper.speed;
+            }
+            if (keys['KeyD'] || keys['ArrowRight']) {
+                goalkeeper.x += goalkeeper.speed;
+            }
+            
+            // Manter o goleiro dentro da área permitida
+            if (goalkeeper.x < goalkeeperArea.x + goalkeeper.radius) {
+                goalkeeper.x = goalkeeperArea.x + goalkeeper.radius;
+            }
+            if (goalkeeper.x > goalkeeperArea.x + goalkeeperArea.width - goalkeeper.radius) {
+                goalkeeper.x = goalkeeperArea.x + goalkeeperArea.width - goalkeeper.radius;
+            }
+            if (goalkeeper.y < goalkeeperArea.y + goalkeeper.radius) {
+                goalkeeper.y = goalkeeperArea.y + goalkeeper.radius;
+            }
+            if (goalkeeper.y > goalkeeperArea.y + goalkeeperArea.height - goalkeeper.radius) {
+                goalkeeper.y = goalkeeperArea.y + goalkeeperArea.height - goalkeeper.radius;
+            }
+            
+            // Atualizar cooldown do chute
+            if (kickCooldown > 0) {
+                kickCooldown--;
+            }
+            
+            // Atualizar animação de chute
+            if (goalkeeper.isKicking) {
+                goalkeeper.kickAnimation -= 0.5;
+                if (goalkeeper.kickAnimation <= 0) {
+                    goalkeeper.isKicking = false;
+                }
+            }
+            
+            // Gerar novas bolas
+            const now = Date.now();
+            if (now - lastBallTime > ballInterval) {
+                createBall();
+                lastBallTime = now;
+            }
+            
+            // Atualizar posição das bolas
+            for (let i = balls.length - 1; i >= 0; i--) {
+                const ball = balls[i];
+                
+                // Mover a bola em direção ao gol
+                ball.x += ball.speedX;
+                ball.y += ball.speedY;
+                
+                // Verificar se a bola saiu da tela
+                if (ball.y > canvas.height + ball.radius || 
+                    ball.y < -ball.radius ||
+                    ball.x > canvas.width + ball.radius ||
+                    ball.x < -ball.radius) {
+                    balls.splice(i, 1);
+                    continue;
+                }
+                
+                // Verificar se a bola entrou no gol
+                if (ball.y + ball.radius > goal.y && 
+                    ball.x > goal.x && ball.x < goal.x + goal.width) {
+                    
+                    // Gol! Perder pontos
+                    score = Math.max(0, score - 20);
+                    document.getElementById('score-value').textContent = score;
+                    
+                    lives--;
+                    document.getElementById('lives-value').textContent = lives;
+                    balls.splice(i, 1);
+                    
+                    if (lives <= 0) {
+                        gameOver();
+                    }
+                }
+            }
+        }
+        
+        // Criar uma nova bola
+        function createBall() {
+            const speed = levelSettings[currentLevel].ballSpeed;
+            
+            // Posição inicial aleatória no topo da tela
+            const startX = Math.random() * (canvas.width - 100) + 50;
+            
+            // Calcular direção para o gol
+            const goalCenterX = goal.x + goal.width / 2;
+            const goalCenterY = goal.y + goal.height / 2;
+            
+            const dx = goalCenterX - startX;
+            const dy = goalCenterY - 0;
+            const angle = Math.atan2(dy, dx);
+            
+            // Adicionar um pouco de variação aleatória no ângulo
+            const randomAngle = (Math.random() - 0.5) * 0.3;
+            
+            balls.push({
+                x: startX,
+                y: 30,
+                radius: 12,
+                speedX: Math.cos(angle + randomAngle) * speed,
+                speedY: Math.sin(angle + randomAngle) * speed,
+                speed: speed,
+                color: '#ffffff'
+            });
+        }
+        
+        // Renderizar o jogo
+        function render() {
+            // Desenhar campo
+            drawField();
+            
+            // Desenhar bolas
+            for (const ball of balls) {
+                drawBall(ball);
+            }
+            
+            // Desenhar goleiro (por último para ficar sobre as bolas)
+            drawGoalkeeper();
+        }
+        
+        // Reiniciar o jogo
+        function resetGame() {
+            score = 0;
+            lives = 3;
+            currentLevel = 1;
+            balls = [];
+            ballsDefended = 0;
+            ballInterval = levelSettings[currentLevel].ballInterval;
+            keys = {};
+            kickCooldown = 0;
+            
+            // Posicionar o goleiro no centro da área
+            goalkeeper.x = goalkeeperArea.x + goalkeeperArea.width / 2;
+            goalkeeper.y = goalkeeperArea.y + goalkeeperArea.height / 2;
+            
+            // Atualizar HUD
+            document.getElementById('score-value').textContent = score;
+            document.getElementById('lives-value').textContent = lives;
+            document.getElementById('level-value').textContent = currentLevel;
+        }
+        
+        // Passar de nível
+        function levelUp() {
+            gameRunning = false;
+            document.getElementById('next-level').textContent = currentLevel + 1;
+            levelUpScreen.style.display = 'flex';
+        }
+        
+        // Próximo nível
+        function nextLevel() {
+            currentLevel++;
+            ballsDefended = 0;
+            ballInterval = levelSettings[currentLevel].ballInterval;
+            
+            // Atualizar HUD
+            document.getElementById('level-value').textContent = currentLevel;
+        }
+        
+        // Game over
+        function gameOver() {
+            gameRunning = false;
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-level').textContent = currentLevel;
+            gameOverScreen.style.display = 'flex';
+        }
+        
+        // Vitória
+        function victory() {
+            gameRunning = false;
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-level').textContent = currentLevel;
+            
+            // Personalizar a tela de game over para vitória
+            document.querySelector('#game-over h2').textContent = 'VITÓRIA!';
+            document.querySelector('#game-over h2').style.color = '#33cc33';
+            document.querySelector('#game-over p:last-child').textContent = 'Você completou todos os níveis!';
+            
+            gameOverScreen.style.display = 'flex';
+        }
+        
+        // Iniciar o jogo
+        init();
+    </script>
+</body>
+</html>
